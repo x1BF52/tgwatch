@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve the real directory of this launcher, following symlinks.
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  TARGET="$(readlink "$SOURCE")"
+  case "$TARGET" in
+    /*) SOURCE="$TARGET" ;;
+    *) SOURCE="$DIR/$TARGET" ;;
+  esac
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+
+if [ -z "${TGWATCH_HOME:-}" ]; then
+  if [ -d "$SCRIPT_DIR/data" ] || [ "$SCRIPT_DIR" = "/opt/tgwatch" ]; then
+    TGWATCH_HOME="$SCRIPT_DIR/data"
+  else
+    TGWATCH_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/tgwatch"
+  fi
+fi
+case "$TGWATCH_HOME" in
+  /*) ;;
+  "~") TGWATCH_HOME="$HOME" ;;
+  "~/"*) TGWATCH_HOME="$HOME/${TGWATCH_HOME#~/}" ;;
+  *) TGWATCH_HOME="$PWD/$TGWATCH_HOME" ;;
+esac
+export TGWATCH_HOME
+
+if [ -x "$SCRIPT_DIR/venv/bin/python" ]; then
+  PYTHON="$SCRIPT_DIR/venv/bin/python"
+elif [ -x "$SCRIPT_DIR/.venv/bin/python" ]; then
+  PYTHON="$SCRIPT_DIR/.venv/bin/python"
+else
+  PYTHON="$(command -v python3 || command -v python || true)"
+  if [ -z "$PYTHON" ]; then
+    echo "未找到 python3，请先安装 Python 3.10+。" >&2
+    exit 1
+  fi
+fi
+
+cd "$SCRIPT_DIR"
+export PYTHONPATH="$SCRIPT_DIR"
+exec "$PYTHON" -m tgwatch_cli "$@"

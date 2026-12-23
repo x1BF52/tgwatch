@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+data/
+.tgwatch-installed
+.pytest_cache/
+*.session
+*.session-journal
+*.session-wal
+*.session-shm
+.DS_Store

@@ -1,0 +1,22 @@
+# TGWATCH_INSTALL_DIR=__RAW_INSTALL_DIR__
+[Unit]
+Description=tgwatch - Telegram 频道实时监听与转发服务
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment=TGWATCH_HOME=__DATA_DIR__
+Environment=PYTHONUNBUFFERED=1
+ExecStart=__INSTALL_DIR__/tgwatch run
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+RestartPreventExitStatus=78
+TimeoutStopSec=30
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=__WANTED_BY__
